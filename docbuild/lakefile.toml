@@ -7,7 +7,7 @@ packagesDir = "../.lake/packages"
 scope = "leanprover"
 name = "doc-gen4"
 git = "https://github.com/leanprover/doc-gen4.git"
-rev = "v4.35.0-rc2"
+rev = "v4.37.0"
 
 [[require]]
 name = "PalomarTemplate"
