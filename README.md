@@ -198,3 +198,9 @@ Run `python3 scripts/check-lean-sources.py` before `lake build`. CI repeats this
 non-executing check before installing dependencies or building. The supplied
 modules use public imports and declarations; keep this structure as you add
 files. This local check complements the full Palomar reusable workflow.
+
+## Lean toolchain
+
+This template tracks the latest stable Lean release (no release candidates),
+with Mathlib and doc-gen4 at the matching release tags. Bumps are made by pull
+request, prepared by Kim Morrison's toolchain agent.
