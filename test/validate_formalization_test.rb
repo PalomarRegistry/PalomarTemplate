@@ -82,6 +82,47 @@ class ValidateFormalizationTest < Minitest::Test
     end
   end
 
+  def test_requires_nonempty_bounded_arxiv_classification
+    invalid_cases = [
+      CUSTOMIZED_YAML.sub("  arxiv: [math.LO]\n", ""),
+      CUSTOMIZED_YAML.sub("arxiv: [math.LO]", "arxiv: []"),
+      CUSTOMIZED_YAML.sub("arxiv: [math.LO]", 'arxiv: ["   "]'),
+      CUSTOMIZED_YAML.sub("arxiv: [math.LO]", "arxiv: [123]"),
+      CUSTOMIZED_YAML.sub("arxiv: [math.LO]", "arxiv: [math.LO, math.CO, math.NT, math.AG, math.AT, math.CA, math.CV, math.DG, math.FA]")
+    ]
+    invalid_cases.each do |contents|
+      metadata(contents) do |path|
+        error = assert_raises(FormalizationTemplate::ValidationError) do
+          FormalizationTemplate.validate(path)
+        end
+        assert_includes error.message, "$.classification.arxiv must contain 1..8 nonempty arXiv identifiers"
+      end
+    end
+
+    eight_codes = CUSTOMIZED_YAML.sub(
+      "arxiv: [math.LO]",
+      "arxiv: [math.LO, math.CO, math.NT, math.AG, math.AT, math.CA, math.CV, math.DG]"
+    )
+    metadata(eight_codes) do |path|
+      assert_empty FormalizationTemplate.validate(path)
+    end
+  end
+
+  def test_cli_rejects_empty_or_missing_arxiv_classification
+    [
+      CUSTOMIZED_YAML.sub("  arxiv: [math.LO]\n", ""),
+      CUSTOMIZED_YAML.sub("arxiv: [math.LO]", "arxiv: []")
+    ].each do |contents|
+      metadata(contents) do |path|
+        output, errors, status = cli(path)
+        refute_predicate status, :success?
+        assert_equal 1, status.exitstatus
+        assert_empty output
+        assert_includes errors, "$.classification.arxiv must contain 1..8 nonempty arXiv identifiers"
+      end
+    end
+  end
+
   def test_cli_rejects_a_different_or_missing_root_license
     cases = {
       '"MIT"' => CUSTOMIZED_YAML.sub("license: Apache-2.0", "license: MIT"),
