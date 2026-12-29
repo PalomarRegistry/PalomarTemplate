@@ -30,9 +30,10 @@ project:
 #     revision: "TEMPLATE: full 40-character lowercase commit SHA"
 
 classification:
-  # Use 1–2 official arXiv identifiers such as math.LO and 1–8 five-character
-  # MSC 2020 identifiers such as 03B35.
+  # Required nonempty list of 1–8 official arXiv identifiers such as math.LO.
   arxiv: ["TEMPLATE: official arXiv identifier such as math.LO"]
+  # Optional list of up to 8 five-character MSC 2020 identifiers such as 03B35;
+  # use [] if none apply.
   msc2020: ["TEMPLATE: five-character MSC 2020 identifier such as 03B35"]
 
 sources:

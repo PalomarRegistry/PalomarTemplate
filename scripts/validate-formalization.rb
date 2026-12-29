@@ -8,6 +8,8 @@ module FormalizationTemplate
   SENTINEL = /\ATEMPLATE(?::|\z)/
   REQUIRED_LICENSE = "Apache-2.0"
   REQUIRED_SECTIONS = %w[project classification automation review].freeze
+  ARXIV_MIN = 1
+  ARXIV_MAX = 8
   EXPECTED_TEMPLATE_PATHS = [
     "$.project.name",
     "$.project.description",
@@ -119,6 +121,13 @@ module FormalizationTemplate
       raise ValidationError,
             "#{path} $.project.description must be nonempty text of at most 10000 characters"
     end
+    arxiv = document.dig("classification", "arxiv")
+    unless arxiv.is_a?(Array) &&
+           arxiv.length.between?(ARXIV_MIN, ARXIV_MAX) &&
+           arxiv.all? { |item| item.is_a?(String) && !item.strip.empty? }
+      raise ValidationError,
+            "#{path} $.classification.arxiv must contain #{ARXIV_MIN}..#{ARXIV_MAX} nonempty arXiv identifiers"
+    end
 
     placeholders = placeholder_paths(document)
     if expect_template
@@ -139,7 +148,7 @@ module FormalizationTemplate
     raise ValidationError, <<~MESSAGE.chomp
       #{path} still contains #{placeholders.length} TEMPLATE value(s):
       #{locations}
-      Replace every listed value with project-specific metadata; use [] for a placeholder list where the honest answer is none.
+      Replace every listed value with project-specific metadata; use [] only for optional placeholder lists where the honest answer is none.
     MESSAGE
   end
 
